@@ -22,7 +22,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -72,7 +71,6 @@ class SettingsActivity : ComponentActivity() {
 }
 
 /** Material 3 Expressive, in the system's dynamic colors. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TrackpadTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
