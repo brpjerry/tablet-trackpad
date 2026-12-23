@@ -27,7 +27,6 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -406,7 +405,6 @@ private fun ActionRow(title: String, value: GestureAction, onChange: (GestureAct
  * A single-choice connected button group beside [title], or below it and full width when
  * [stacked], for long labels.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun <T> ChoiceRow(
     title: String,

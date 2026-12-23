@@ -5,7 +5,8 @@ plugins {
 
 android {
     namespace = "dev.tablettrackpad"
-    compileSdk = 37
+    // Compose 1.13 needs the 37.1 APIs at build time.
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "dev.tablettrackpad"

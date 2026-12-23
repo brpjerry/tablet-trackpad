@@ -1,9 +1,7 @@
 [versions]
 agp = "9.4.1"
 kotlin = "2.4.21"
-compose-bom = "2026.09.00"
-# Ahead of the BOM's 1.4.0 for Material 3 Expressive (its APIs are still experimental).
-material3 = "1.5.0-rc01"
+compose-bom = "2026.12.00"
 activity-compose = "1.13.0"
 lifecycle = "2.11.0"
 core-ktx = "1.19.1"
@@ -16,7 +14,7 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
-compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 junit = { module = "junit:junit", version.ref = "junit" }

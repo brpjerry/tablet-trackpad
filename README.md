@@ -118,7 +118,7 @@ usual. Swipes and pinches stay clear of the system bars; clicks reach the whole 
 
 ## Building
 
-You need the Android SDK (platform 37) and JDK 17 or newer to run Gradle. The build compiles with
+You need the Android SDK (platform 37.1) and JDK 17 or newer to run Gradle. The build compiles with
 Java 17 and runs the unit tests on Java 21 (Robolectric needs it for Android 16); Gradle downloads
 either if it is missing.
 
@@ -161,9 +161,6 @@ scripts/
   dev.sh       Build, install, enable, logs
   touch/       Real (non-injected) multi-touch input for tests on an emulator or a device
 ```
-
-The screens use Material 3 Expressive, which needs Material 3 1.5: `gradle/libs.versions.toml`
-pins `material3 = "1.5.0-rc01"` ahead of the Compose BOM's 1.4.0 until the stable 1.5.0 ships.
 
 ## License
 

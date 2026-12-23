@@ -93,7 +93,6 @@ val setupSteps: List<SetupStep> =
  * the Quick Settings tile, and a first edge swipe. Steps that are already done show as done;
  * a step completed while it is on screen moves on by itself.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SetupScreen(settings: TrackpadSettings, step: Int, onStepChange: (Int) -> Unit, onFinish: () -> Unit) {
     val index = step.coerceIn(0, setupSteps.lastIndex)
@@ -158,7 +157,6 @@ fun SetupScreen(settings: TrackpadSettings, step: Int, onStepChange: (Int) -> Un
 private val WIDE_LAYOUT = 900.dp
 
 /** Slides a new step in from the side it comes from, with the theme's expressive motion. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun StepTransition(step: SetupStep, content: @Composable (SetupStep) -> Unit) {
     val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
@@ -418,7 +416,6 @@ private fun rememberResumeCount(): Int {
     return resumes
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun StepText(title: String, body: String) {
     Text(title, style = MaterialTheme.typography.headlineMediumEmphasized)
