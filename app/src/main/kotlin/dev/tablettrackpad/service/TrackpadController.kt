@@ -54,7 +54,7 @@ class TrackpadController(
     private var scrolling = false
     private var scrollLive = false
 
-    /** Scroll zone speed for a one-finger scroll in the zone, otherwise 1. */
+    /** Scroll zone speed for a one-finger scroll in a zone, otherwise 1. */
     private var scrollMultiplier = 1f
     private var scrollAnchor = IPoint(0, 0)
     private var owedX = 0f
@@ -89,6 +89,7 @@ class TrackpadController(
         acceleration.acceleration = settings.acceleration
         overlays.cursorView.scale = settings.cursorScale
         overlays.trackpadView.scrollZone = if (settings.scrollZone) settings.scrollZoneSide else null
+        overlays.trackpadView.horizontalScrollZone = settings.horizontalScrollZone
         if (settings.hideInFullscreen) overlays.fullscreenWatcher.start() else overlays.fullscreenWatcher.stop()
         if (fullscreenHidesAll != hidingForFullscreen) {
             applyFullscreen()

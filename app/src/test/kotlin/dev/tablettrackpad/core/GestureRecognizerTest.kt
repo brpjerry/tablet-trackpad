@@ -309,6 +309,72 @@ class GestureRecognizerTest {
         assertEquals(20f, recorder.scrollX, 0.01f)
     }
 
+    private fun withBothScrollZones() {
+        // A 500 × 400 px pad: the right-hand strip and the bottom strip, sharing the corner.
+        recognizer.config = config.copy(
+            inScrollZone = { x, _ -> x > 440f },
+            inHorizontalScrollZone = { _, y -> y > 340f },
+        )
+    }
+
+    // Bugs caught: 0, False positives: 0
+    @Test
+    fun oneFingerInTheBottomZoneScrollsHorizontally() {
+        withBothScrollZones()
+        send(TouchAction.DOWN, 0, 0, p(0, 100f, 370f))
+        send(TouchAction.MOVE, 0, 16, p(0, 106f, 372f))
+        assertEquals(emptyList<String>(), recorder.events)
+        for (i in 1..10) send(TouchAction.MOVE, 0, 16L + i * 16, p(0, 100f + i * 10f, 370f + i * 2f))
+        send(TouchAction.UP, 0, 200, p(0, 200f, 390f))
+        scheduler.advanceTo(2000)
+        assertEquals(listOf("zoneScrollBegin", "scrollEnd"), recorder.events)
+        // All of the sideways travel, none of the vertical drift, and the pointer stays put.
+        assertEquals(100f, recorder.scrollX, 0.01f)
+        assertEquals(0f, recorder.scrollY, 0.01f)
+        assertEquals(0f, recorder.moveY, 0.01f)
+    }
+
+    // Bugs caught: 0, False positives: 0
+    @Test
+    fun upOutOfTheBottomZoneMovesThePointer() {
+        withBothScrollZones()
+        send(TouchAction.DOWN, 0, 0, p(0, 100f, 370f))
+        send(TouchAction.MOVE, 0, 16, p(0, 104f, 340f))
+        send(TouchAction.MOVE, 0, 32, p(0, 104f, 300f))
+        send(TouchAction.UP, 0, 48, p(0, 104f, 300f))
+        scheduler.advanceTo(2000)
+        assertEquals(listOf("move"), recorder.events)
+        assertEquals(-70f, recorder.moveY, 0.01f)
+    }
+
+    // Bugs caught: 0, False positives: 0
+    @Test
+    fun theSharedCornerScrollsEitherWay() {
+        withBothScrollZones()
+        send(TouchAction.DOWN, 0, 0, p(0, 470f, 370f))
+        send(TouchAction.MOVE, 0, 16, p(0, 440f, 372f))
+        send(TouchAction.MOVE, 0, 32, p(0, 400f, 372f))
+        send(TouchAction.UP, 0, 48, p(0, 400f, 372f))
+        send(TouchAction.DOWN, 0, 500, p(0, 470f, 370f))
+        send(TouchAction.MOVE, 0, 516, p(0, 472f, 340f))
+        send(TouchAction.MOVE, 0, 532, p(0, 472f, 300f))
+        send(TouchAction.UP, 0, 548, p(0, 472f, 300f))
+        scheduler.advanceTo(2000)
+        assertEquals(listOf("zoneScrollBegin", "scrollEnd", "zoneScrollBegin", "scrollEnd"), recorder.events)
+        assertEquals(-70f, recorder.scrollX, 0.01f)
+        assertEquals(-70f, recorder.scrollY, 0.01f)
+        assertEquals(0f, recorder.moveX, 0.01f)
+    }
+
+    // Bugs caught: 0, False positives: 0
+    @Test
+    fun tapInTheBottomZoneStillClicks() {
+        withBothScrollZones()
+        tap(0, y = 370f)
+        scheduler.advanceTo(2000)
+        assertEquals(listOf("click"), recorder.events)
+    }
+
     @Test
     fun liftingAndAddingFingersDoesNotJumpTheScroll() {
         send(TouchAction.DOWN, 0, 0, p(0, 100f, 100f))

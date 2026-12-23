@@ -168,6 +168,7 @@ class TrackpadService : AccessibilityService() {
             longPressMs = ViewConfiguration.getLongPressTimeout().toLong(),
             pinchEnabled = settings.pinchZoom,
             inScrollZone = overlays.trackpadView::inScrollZone,
+            inHorizontalScrollZone = overlays.trackpadView::inHorizontalScrollZone,
         )
     }
 

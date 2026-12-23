@@ -120,9 +120,11 @@ class TrackpadSettings(context: Context) {
     var liveScroll by bool(KEY_LIVE_SCROLL, true)
     var momentum by bool("momentum", true)
 
-    // Scroll zone: a strip along one side of the pad where one finger scrolls, faster than two.
+    // Scroll zones: strips along one side and the bottom of the pad where one finger scrolls,
+    // faster than two. Both share one speed.
     var scrollZone by bool("scroll_zone", false)
     var scrollZoneSide by choice("scroll_zone_side", ScrollZoneSide.RIGHT, ScrollZoneSide.entries)
+    var horizontalScrollZone by bool("horizontal_scroll_zone", true)
     var scrollZoneSpeed by float("scroll_zone_speed", 3f)
 
     // Gestures

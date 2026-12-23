@@ -259,6 +259,13 @@ private fun ScrollingCard(revision: SettingsRevision) {
         ) { s.scrollZone = it }
         if (s.scrollZone) {
             ChoiceRow("Scroll zone side", ScrollZoneSide.entries, s.scrollZoneSide, { it.label }) { s.scrollZoneSide = it }
+        }
+        SwitchRow(
+            "Horizontal scroll zone",
+            s.horizontalScrollZone,
+            "Slide one finger sideways along the bottom of the trackpad to scroll left or right",
+        ) { s.horizontalScrollZone = it }
+        if (s.scrollZone || s.horizontalScrollZone) {
             SliderRow("Scroll zone speed", s.scrollZoneSpeed, 1.5f..8f, { "%.1f× normal".format(it) }) {
                 s.scrollZoneSpeed = it
             }

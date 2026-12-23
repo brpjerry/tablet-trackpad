@@ -668,7 +668,7 @@ private val GESTURES = listOf(
     "Tap twice" to "Double-click",
     "Tap, then touch and move" to "Drag (rest first to long-press, e.g. to pick up icons)",
     "Two-finger drag" to "Scroll",
-    "One finger in the scroll zone" to "Scroll faster (when the zone is on)",
+    "One finger in a scroll zone" to "Scroll faster: side zone up and down, bottom zone sideways",
     "Pinch" to "Zoom at the cursor",
     "Three-finger swipe or tap" to "Back, Home, Recents (configurable)",
 )

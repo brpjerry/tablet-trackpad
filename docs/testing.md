@@ -31,6 +31,10 @@ multi-touch input from a virtual touchscreen (`scripts/touch/`, see below):
   headroom every step pressed again (18 restarts in 20 steps).
 - Three-finger swipes open Recents, go Home and go Back.
 - With the cursor over the pad, a click and a scroll reach the app underneath.
+- Horizontal scroll zone (played on lift; `adb shell input` and injected strokes share device -1,
+  so live gestures can't be tried that way): a 60 px swipe left along the bottom strip pressed on
+  the test area's horizontal list at the cursor and dragged it 292 px left (277 px plus touch slop
+  expected), scrolling it from item 0 to item 2. Turning the setting off removes the strip at once.
 - Scroll zone: a 200 px swipe scrolled 908 px (900 expected); a 600 px swipe that needed one
   stroke restart scrolled 2694 px (2700 expected).
 - Setup on One UI: the Galaxy wording (Installed apps → Tablet Trackpad → switch → Allow) matches,
