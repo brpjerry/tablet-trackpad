@@ -7,12 +7,18 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,6 +36,37 @@ class SettingsScreenTest {
         compose.onNodeWithText("About and privacy").performScrollTo().assertExists()
         compose.onNodeWithText("Tablet Trackpad collects no data", substring = true).assertExists()
         compose.onNodeWithText("no warranty", substring = true).assertExists()
+    }
+
+    // Bugs caught: 0, False positives: 0
+    @Test
+    fun bottomScrollZoneStaysOffUntilItsSwitchIsTurnedOn() {
+        val settings = TrackpadSettings(ApplicationProvider.getApplicationContext())
+        // An update from a version without the bottom zone: only the side zone was ever set.
+        settings.scrollZone = true
+        compose.setContent { TrackpadTheme { SettingsScreen(settings, onRunSetup = {}) } }
+        val switch = compose.onNode(isToggleable() and hasText("Horizontal scroll zone"))
+        switch.performScrollTo().assertIsOff()
+        assertFalse(settings.horizontalScrollZone)
+
+        switch.performClick().assertIsOn()
+        assertTrue(settings.horizontalScrollZone)
+        assertTrue(settings.scrollZone)
+    }
+
+    // Bugs caught: 0, False positives: 0
+    @Test
+    fun scrollZoneSpeedShowsWhenEitherZoneIsOn() {
+        val settings = TrackpadSettings(ApplicationProvider.getApplicationContext())
+        compose.setContent { TrackpadTheme { SettingsScreen(settings, onRunSetup = {}) } }
+        compose.onNodeWithText("Scroll zone speed").assertDoesNotExist()
+        for (zone in listOf("Horizontal scroll zone", "Scroll zone")) {
+            val switch = compose.onNode(isToggleable() and hasText(zone))
+            switch.performScrollTo().performClick()
+            compose.onNodeWithText("Scroll zone speed").assertExists()
+            switch.performScrollTo().performClick()
+            compose.onNodeWithText("Scroll zone speed").assertDoesNotExist()
+        }
     }
 
     @Test

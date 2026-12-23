@@ -29,7 +29,7 @@ Requires Android 12 or later. It was built for and tested on a Galaxy Tab S9 Ult
 | Tap, then touch and hold | Long press instead, when chosen in Settings → Clicking; keep holding and move to drag what you pressed. Two-finger taps then do nothing |
 | Two-finger drag | Scroll, with momentum when you flick |
 | One finger up or down in the side scroll zone | Scroll faster (off by default; see below) |
-| One finger sideways in the bottom scroll zone | Scroll left or right, faster (on by default; see below) |
+| One finger sideways in the bottom scroll zone | Scroll left or right, faster (off by default; see below) |
 | Pinch | Zoom around the cursor |
 | Three-finger swipe up / down / left / right | Recents / Home / Back / Back (configurable) |
 | Three-finger tap | Nothing by default (configurable) |
@@ -45,10 +45,10 @@ Around the pad:
 - **Scroll zone** (Settings → Scrolling): a strip along the left or right side of the pad, marked
   with chevrons. One finger sliding up or down in it scrolls at a multiple of the normal scroll
   speed (3× by default). Moving sideways out of it moves the cursor as usual, and a tap still clicks.
-- **Horizontal scroll zone** (Settings → Scrolling, on by default): the same along the bottom of the
-  pad, for sideways scrolling. One finger sliding left or right in it scrolls horizontally at the
-  scroll zone speed; moving up out of it moves the cursor. Where it meets the side zone, the corner
-  scrolls whichever way the finger goes.
+- **Horizontal scroll zone** (Settings → Scrolling): the same along the bottom of the pad, for
+  sideways scrolling, with its own switch. One finger sliding left or right in it scrolls
+  horizontally at the scroll zone speed; moving up out of it moves the cursor. Where it meets the
+  side zone, the corner scrolls whichever way the finger goes.
 - **Auto-hide** (Settings → Auto-hide). Hidden parts stay in place and keep working; touching the
   trackpad brings it and the cursor back.
   - *Hide during fullscreen content* (off by default): while an app hides the system bars, as videos
