@@ -375,7 +375,7 @@ private fun TryStep(settings: TrackpadSettings, finish: () -> Unit, back: () -> 
     }
     Text("Gestures", style = MaterialTheme.typography.titleMedium)
     GestureList(remember(revision) { settings.longPress })
-    RichHint("Speed, scrolling, the scroll zone and three-finger actions are in the settings.")
+    RichHint("Speed, scrolling, the scroll zones and three-finger actions are in the settings.")
 }
 
 /** How to swipe the trackpad in, given which edges are on and where their zones sit. */
@@ -668,7 +668,7 @@ private val GESTURES = listOf(
     "Tap twice" to "Double-click",
     "Tap, then touch and move" to "Drag (rest first to long-press, e.g. to pick up icons)",
     "Two-finger drag" to "Scroll",
-    "One finger in the scroll zone" to "Scroll faster (when the zone is on)",
+    "One finger in a scroll zone" to "Scroll faster (when a zone is on): up and down at the side, sideways at the bottom",
     "Pinch" to "Zoom at the cursor",
     "Three-finger swipe or tap" to "Back, Home, Recents (configurable)",
 )

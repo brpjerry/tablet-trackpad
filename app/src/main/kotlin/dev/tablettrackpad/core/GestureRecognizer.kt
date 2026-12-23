@@ -13,8 +13,10 @@ import kotlin.math.max
  * - One finger moves the pointer. A short tap clicks; tap then touch-and-move drags; two quick
  *   taps double-click. A long press is either a two-finger tap or, with
  *   [Config.holdForLongPress], tap then touch and hold.
- * - One finger that starts in the scroll zone (see [Config.inScrollZone]) and moves up or down
- *   scrolls; moving sideways out of it moves the pointer as usual.
+ * - One finger that starts in the side scroll zone (see [Config.inScrollZone]) and moves up or
+ *   down scrolls vertically; one that starts in the bottom zone ([Config.inHorizontalScrollZone])
+ *   and moves sideways scrolls horizontally. Moving the other way moves the pointer as usual. In
+ *   the corner where both zones meet, either direction scrolls.
  * - Two fingers scroll or pinch.
  * - Three fingers swipe in a direction or tap.
  *
@@ -50,8 +52,10 @@ class GestureRecognizer(
         /** A tap-and-drag whose finger rested this long before moving starts with a long press. */
         val longPressMs: Long = 500,
         val pinchEnabled: Boolean = true,
-        /** Whether a touch starting at this pad point is in the one-finger scroll zone. */
+        /** Whether a touch starting at this pad point is in the one-finger vertical scroll zone. */
         val inScrollZone: (x: Float, y: Float) -> Boolean = { _, _ -> false },
+        /** Whether a touch starting at this pad point is in the one-finger horizontal scroll zone. */
+        val inHorizontalScrollZone: (x: Float, y: Float) -> Boolean = { _, _ -> false },
     )
 
     interface Listener {
@@ -61,7 +65,10 @@ class GestureRecognizer(
         fun onTwoFingerTap()
         fun onThreeFingerTap()
         fun onThreeFingerSwipe(direction: SwipeDirection)
-        /** [inZone] for a one-finger scroll in the scroll zone, which only reports vertical motion. */
+        /**
+         * [inZone] for a one-finger scroll in a scroll zone, which only reports motion along the
+         * zone's axis.
+         */
         fun onScrollBegin(inZone: Boolean)
         fun onScroll(dx: Float, dy: Float, timeMs: Long)
 
@@ -101,6 +108,11 @@ class GestureRecognizer(
     private var startY = 0f
     private var lastX = 0f
     private var lastY = 0f
+
+    // Which scroll zones the touch started in, and the axis of a zone scroll once it starts.
+    private var zoneVertical = false
+    private var zoneHorizontal = false
+    private var zoneScrollHorizontal = false
 
     // Multi-finger tracking. Rebased whenever fingers are added or lifted, so a change in the set
     // of fingers never shows up as a jump in position or spacing.
@@ -149,13 +161,15 @@ class GestureRecognizer(
         startY = p[1]
         lastX = p[0]
         lastY = p[1]
+        zoneVertical = config.inScrollZone(p[0], p[1])
+        zoneHorizontal = config.inHorizontalScrollZone(p[0], p[1])
         val pending = pendingClick
         mode = if (pending != null) {
             pending.cancel()
             pendingClick = null
             if (config.holdForLongPress) holdTimer = scheduler.schedule(config.holdMs, ::holdElapsed)
             Mode.SECOND_TOUCH
-        } else if (config.inScrollZone(p[0], p[1])) {
+        } else if (zoneVertical || zoneHorizontal) {
             Mode.ZONE
         } else {
             Mode.POINTER
@@ -190,10 +204,17 @@ class GestureRecognizer(
             Mode.POINTER -> movePrimary(timeMs)
             Mode.ZONE -> decideZone(timeMs)
             Mode.ZONE_SCROLL -> points[primaryId]?.let { p ->
-                val dy = p[1] - lastY
-                lastY = p[1]
-                velocity.add(timeMs, 0f, p[1] - startY)
-                if (dy != 0f) listener.onScroll(0f, dy, timeMs)
+                if (zoneScrollHorizontal) {
+                    val dx = p[0] - lastX
+                    lastX = p[0]
+                    velocity.add(timeMs, p[0] - startX, 0f)
+                    if (dx != 0f) listener.onScroll(dx, 0f, timeMs)
+                } else {
+                    val dy = p[1] - lastY
+                    lastY = p[1]
+                    velocity.add(timeMs, 0f, p[1] - startY)
+                    if (dy != 0f) listener.onScroll(0f, dy, timeMs)
+                }
             }
             Mode.SECOND_TOUCH -> {
                 val p = points[primaryId] ?: return
@@ -345,20 +366,35 @@ class GestureRecognizer(
         if (dx != 0f || dy != 0f) listener.onPointerMove(dx, dy, timeMs)
     }
 
-    /** A touch that started in the scroll zone scrolls if it goes up or down, else moves the pointer. */
+    /**
+     * A touch that started in a scroll zone scrolls if it goes along the zone (up or down in the
+     * side zone, sideways in the bottom one), else moves the pointer.
+     */
     private fun decideZone(timeMs: Long) {
         val p = points[primaryId] ?: return
         val dx = p[0] - startX
         val dy = p[1] - startY
-        if (abs(dy) >= abs(dx) && abs(dy) > config.scrollSlopPx) {
+        val vertical = abs(dy) >= abs(dx)
+        val travel = if (vertical) abs(dy) else abs(dx)
+        val scrollsThisWay = if (vertical) zoneVertical else zoneHorizontal
+        // Scrolling takes a little more travel than a tap allows; between the two it is neither.
+        if (hypot(dx, dy) > config.tapSlopPx) moved = true
+        if (scrollsThisWay && travel > config.scrollSlopPx) {
             moved = true
             mode = Mode.ZONE_SCROLL
+            zoneScrollHorizontal = !vertical
+            lastX = p[0]
             lastY = p[1]
             velocity.reset()
-            velocity.add(timeMs, 0f, dy)
             listener.onScrollBegin(inZone = true)
-            listener.onScroll(0f, dy, timeMs)
-        } else if (abs(dx) > abs(dy) && abs(dx) > config.tapSlopPx) {
+            if (vertical) {
+                velocity.add(timeMs, 0f, dy)
+                listener.onScroll(0f, dy, timeMs)
+            } else {
+                velocity.add(timeMs, dx, 0f)
+                listener.onScroll(dx, 0f, timeMs)
+            }
+        } else if (!scrollsThisWay && travel > config.tapSlopPx) {
             mode = Mode.POINTER
             movePrimary(timeMs)
         }

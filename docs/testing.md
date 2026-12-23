@@ -4,7 +4,8 @@ Unit tests run with `./gradlew :app:testDebugUnitTest`. `core/` and the live scr
 pinch classes run on the JVM against a fake `Injector` and a manual clock. `GestureInjectorTest`
 runs the real injector under Robolectric with Android 16's own stroke and gesture classes,
 recording only what reaches `dispatchGesture`. `SettingsScreenTest` renders the settings screen
-under Robolectric with Compose's test rule and checks the About and privacy card and its links.
+under Robolectric with Compose's test rule and checks the About and privacy card, its links and
+the scroll zone switches. `TrackpadViewTest` checks which part of the pad a touch lands on.
 
 ## Verified on a tablet
 
@@ -31,6 +32,11 @@ multi-touch input from a virtual touchscreen (`scripts/touch/`, see below):
   headroom every step pressed again (18 restarts in 20 steps).
 - Three-finger swipes open Recents, go Home and go Back.
 - With the cursor over the pad, a click and a scroll reach the app underneath.
+- Horizontal scroll zone, played on lift: a 60 px swipe left along the bottom strip pressed on the
+  test area's horizontal list at the cursor and dragged it 292 px left (277 px plus touch slop
+  expected), scrolling it from item 0 to item 2. Turning the setting off removes the strip at once.
+  `adb shell input` and injected strokes share device -1, so live gestures can't be tried that way;
+  see the emulator run below.
 - Scroll zone: a 200 px swipe scrolled 908 px (900 expected); a 600 px swipe that needed one
   stroke restart scrolled 2694 px (2700 expected).
 - Setup on One UI: the Galaxy wording (Installed apps → Tablet Trackpad → switch → Allow) matches,
@@ -45,6 +51,20 @@ The touches came from a virtual touchscreen rather than the panel itself, which 
 same way. The emulator runs (Android 17) found the same results; there a Compose list overshoots
 by one touch slop per scroll, which the tablet's Compose did not.
 
+The horizontal scroll zone was tried live only on an emulator (Android 16, 1920 × 1200, a virtual
+touchscreen through uinput), with the cursor over the test area's horizontal list:
+
+- The list follows the finger while it is still down: 40 px along the strip scrolls 180 px (180
+  expected at 1.5 × 3), and back again. Longer swipes run out of room and press again, which costs
+  a little: 120 px scrolled 503 to 534 px with one restart and 492 px with two (540 expected).
+  Nothing was cancelled, and live gestures stayed on. (Read from the edges of the list's boxes in
+  screenshots.)
+- With the side zone on too, 40 px sideways and 40 px up from the shared corner each scroll 180 px
+  that way. The resize grip in that corner still resizes.
+- A tap in the strip clicks at the cursor. Moving up out of it moves the cursor and scrolls nothing.
+- Over settings from 0.1.0, the strip stays away until its switch is turned on, then comes and goes
+  with it at once.
+
 
 ## Still to check with real fingers
 
@@ -55,6 +75,7 @@ by one touch slop per scroll, which the tablet's Compose did not.
 4. With gesture navigation (the tablet was tested with buttons), check that an edge swipe toggles
    the trackpad instead of going back.
 5. The keyboard, split screen and the lock screen with the trackpad shown.
+6. The horizontal scroll zone, live: the tablet has only played it on lift.
 
 ## Touch input for tests
 

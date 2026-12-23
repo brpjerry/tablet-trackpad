@@ -28,7 +28,8 @@ Requires Android 12 or later. It was built for and tested on a Galaxy Tab S9 Ult
 | Two-finger tap | Long press, Android's right click (default) |
 | Tap, then touch and hold | Long press instead, when chosen in Settings → Clicking; keep holding and move to drag what you pressed. Two-finger taps then do nothing |
 | Two-finger drag | Scroll, with momentum when you flick |
-| One finger up or down in the scroll zone | Scroll faster (off by default; see below) |
+| One finger up or down in the side scroll zone | Scroll faster (off by default; see below) |
+| One finger sideways in the bottom scroll zone | Scroll left or right, faster (off by default; see below) |
 | Pinch | Zoom around the cursor |
 | Three-finger swipe up / down / left / right | Recents / Home / Back / Back (configurable) |
 | Three-finger tap | Nothing by default (configurable) |
@@ -44,6 +45,10 @@ Around the pad:
 - **Scroll zone** (Settings → Scrolling): a strip along the left or right side of the pad, marked
   with chevrons. One finger sliding up or down in it scrolls at a multiple of the normal scroll
   speed (3× by default). Moving sideways out of it moves the cursor as usual, and a tap still clicks.
+- **Horizontal scroll zone** (Settings → Scrolling): the same along the bottom of the pad, for
+  sideways scrolling, with its own switch. One finger sliding left or right in it scrolls
+  horizontally at the scroll zone speed; moving up out of it moves the cursor. Where it meets the
+  side zone, the corner scrolls whichever way the finger goes.
 - **Auto-hide** (Settings → Auto-hide). Hidden parts stay in place and keep working; touching the
   trackpad brings it and the cursor back.
   - *Hide during fullscreen content* (off by default): while an app hides the system bars, as videos
@@ -57,11 +62,11 @@ Around the pad:
 
 Settings (launcher icon, or `⋯` on the pad) cover size, pointer speed and acceleration, cursor
 size, auto-hide, which gesture long-presses, tap-and-drag, scroll speed and direction, momentum,
-live scroll, drag and pinch, the scroll zone, the three-finger actions, and the edge zones.
+live scroll, drag and pinch, the scroll zones, the three-finger actions, and the edge zones.
 **Appearance** sets colors and opacities:
 
-- **Trackpad:** one color for the surface, top bar and scroll zone, each with its own opacity;
-  the outline, icons and finger marks each have a color and an opacity.
+- **Trackpad:** one color for the surface, top bar and scroll zones, with an opacity for each of
+  the three; the outline, icons and finger marks each have a color and an opacity.
 - **Cursor:** one opacity for the arrow, its outline and click and gesture feedback; the colors
   are fixed.
 - **Screen edges:** a color and an opacity for the edge zone markers.

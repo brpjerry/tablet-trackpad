@@ -34,7 +34,7 @@ data class TrackpadColors(
 /**
  * The translucent pad. The strip along the top is a handle that moves the window and holds the
  * settings and hide buttons; the corner grip resizes it; everything else is trackpad surface,
- * optionally with a scroll zone along one side.
+ * optionally with a vertical scroll zone along one side and a horizontal one along the bottom.
  */
 class TrackpadView(context: Context) : View(context) {
     interface Callbacks {
@@ -90,8 +90,15 @@ class TrackpadView(context: Context) : View(context) {
     /** Fades the trackpad in from nothing, when it is shown. */
     fun appear() = fader.appear()
 
-    /** Side of the one-finger scroll zone, or null for none. */
+    /** Side of the one-finger vertical scroll zone, or null for none. */
     var scrollZone: ScrollZoneSide? = null
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    /** Whether the one-finger horizontal scroll zone runs along the bottom. */
+    var horizontalScrollZone = false
         set(value) {
             field = value
             invalidate()
@@ -121,6 +128,7 @@ class TrackpadView(context: Context) : View(context) {
     private var edgeSwiped = false
     private val held = ArrayList<MotionEvent>()
     private var scrollZoneTouched = false
+    private var horizontalZoneTouched = false
 
     private val touches = ArrayList<TouchPoint>(10)
 
@@ -175,6 +183,7 @@ class TrackpadView(context: Context) : View(context) {
         if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
             zone = Zone.NONE
             scrollZoneTouched = false
+            horizontalZoneTouched = false
             touches.clear()
             clearHeld()
             invalidate()
@@ -185,6 +194,7 @@ class TrackpadView(context: Context) : View(context) {
     private fun enterZone(target: Zone, down: MotionEvent) {
         zone = target
         scrollZoneTouched = target == Zone.PAD && inScrollZone(down.x, down.y)
+        horizontalZoneTouched = target == Zone.PAD && inHorizontalScrollZone(down.x, down.y)
     }
 
     private fun dispatchToZone(event: MotionEvent) {
@@ -255,6 +265,23 @@ class TrackpadView(context: Context) : View(context) {
 
     /** At most a quarter of the pad, so a small pad keeps room for the pointer. */
     private fun scrollZoneWidth() = min(scrollZoneWidth, width / 4f)
+
+    /** Whether pad point ([x], [y]) is in the horizontal scroll zone along the bottom. */
+    fun inHorizontalScrollZone(x: Float, y: Float): Boolean =
+        horizontalScrollZone && y >= handleHeight && y > height - horizontalZoneHeight()
+
+    /** As thick as the side zone, but at most a quarter of the surface below the top bar. */
+    private fun horizontalZoneHeight() = min(scrollZoneWidth, (height - handleHeight) / 4f)
+
+    /** Left and right ends of the bottom zone's own strip: the side zone keeps the corner it shares. */
+    private fun horizontalZoneSpan(w: Float): Pair<Float, Float> {
+        val zw = scrollZoneWidth()
+        return when (scrollZone) {
+            ScrollZoneSide.LEFT -> zw to w
+            ScrollZoneSide.RIGHT -> 0f to w - zw
+            null -> 0f to w
+        }
+    }
 
     private fun zoneAt(x: Float, y: Float): Zone = when {
         y < handleHeight && x < buttonWidth -> Zone.SETTINGS
@@ -337,6 +364,12 @@ class TrackpadView(context: Context) : View(context) {
                 zonePaint.color = if (scrollZoneTouched) emphasized(c.scrollZone) else c.scrollZone
                 drawRect(left, handleHeight, left + zw, h, zonePaint)
             }
+
+            if (horizontalScrollZone) {
+                val (left, right) = horizontalZoneSpan(w)
+                zonePaint.color = if (horizontalZoneTouched) emphasized(c.scrollZone) else c.scrollZone
+                drawRect(left, h - horizontalZoneHeight(), right, h, zonePaint)
+            }
         }
 
         glyph.color = c.icons
@@ -360,16 +393,27 @@ class TrackpadView(context: Context) : View(context) {
         canvas.drawLine(hx - r, cy - r, hx + r, cy + r, glyph)
         canvas.drawLine(hx - r, cy + r, hx + r, cy - r, glyph)
 
-        // Scroll zone: up and down chevrons in the middle of its strip
+        // Scroll zones: chevrons pointing both ways along each strip, in its middle
+        val chevron = 5 * dp
+        val bottomZoneTop = if (horizontalScrollZone) h - horizontalZoneHeight() else h
         scrollZone?.let { side ->
             val zw = scrollZoneWidth()
             val zx = if (side == ScrollZoneSide.LEFT) zw / 2 else w - zw / 2
-            val zy = (handleHeight + h) / 2
-            val c = 5 * dp
+            val zy = (handleHeight + bottomZoneTop) / 2
             for (dir in listOf(-1, 1)) {
                 val tip = zy + dir * 14 * dp
-                canvas.drawLine(zx - c, tip - dir * c, zx, tip, glyph)
-                canvas.drawLine(zx + c, tip - dir * c, zx, tip, glyph)
+                canvas.drawLine(zx - chevron, tip - dir * chevron, zx, tip, glyph)
+                canvas.drawLine(zx + chevron, tip - dir * chevron, zx, tip, glyph)
+            }
+        }
+        if (horizontalScrollZone) {
+            val (left, right) = horizontalZoneSpan(w)
+            val zx = (left + right) / 2
+            val zy = (bottomZoneTop + h) / 2
+            for (dir in listOf(-1, 1)) {
+                val tip = zx + dir * 14 * dp
+                canvas.drawLine(tip - dir * chevron, zy - chevron, tip, zy, glyph)
+                canvas.drawLine(tip - dir * chevron, zy + chevron, tip, zy, glyph)
             }
         }
 
@@ -387,7 +431,7 @@ class TrackpadView(context: Context) : View(context) {
         canvas.drawRoundRect(rect, corner, corner, border)
     }
 
-    /** The scroll zone while a finger in it is down: more opaque, unless it is hidden entirely. */
+    /** A scroll zone while a finger in it is down: more opaque, unless it is hidden entirely. */
     private fun emphasized(color: Int): Int {
         val alpha = Color.alpha(color)
         return if (alpha == 0) color else ColorUtils.setAlphaComponent(color, min(255, alpha * 2 + 30))

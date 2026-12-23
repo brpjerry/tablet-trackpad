@@ -47,7 +47,7 @@ enum class OverlayPart(
 ) {
     PAD("Trackpad", "Surface", "pad", OverlayColor.TRACKPAD, 0.35f),
     BAR("Trackpad", "Top bar", "bar", OverlayColor.TRACKPAD, 0.6f),
-    SCROLL_ZONE("Trackpad", "Scroll zone", "scroll_zone", OverlayColor.TRACKPAD, 0.3f),
+    SCROLL_ZONE("Trackpad", "Scroll zones", "scroll_zone", OverlayColor.TRACKPAD, 0.3f),
     OUTLINE("Trackpad", "Outline", "outline", OverlayColor.OUTLINE, 0.5f),
     ICONS("Trackpad", "Icons", "icons", OverlayColor.ICONS, 0.8f),
     FINGERS("Trackpad", "Finger marks", "fingers", OverlayColor.FINGERS, 0.27f),
@@ -120,9 +120,11 @@ class TrackpadSettings(context: Context) {
     var liveScroll by bool(KEY_LIVE_SCROLL, true)
     var momentum by bool("momentum", true)
 
-    // Scroll zone: a strip along one side of the pad where one finger scrolls, faster than two.
+    // Scroll zones: strips along one side and the bottom of the pad where one finger scrolls,
+    // faster than two. Both are off until turned on and share one speed.
     var scrollZone by bool("scroll_zone", false)
     var scrollZoneSide by choice("scroll_zone_side", ScrollZoneSide.RIGHT, ScrollZoneSide.entries)
+    var horizontalScrollZone by bool("horizontal_scroll_zone", false)
     var scrollZoneSpeed by float("scroll_zone_speed", 3f)
 
     // Gestures
