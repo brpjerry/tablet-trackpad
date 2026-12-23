@@ -6,6 +6,7 @@ import android.view.View.MeasureSpec
 import androidx.test.core.app.ApplicationProvider
 import dev.tablettrackpad.core.TouchAction
 import dev.tablettrackpad.core.TouchPoint
+import dev.tablettrackpad.settings.ScrollZoneSide
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -66,15 +67,19 @@ class TrackpadViewTest {
     fun bottomZoneLeavesMostOfASmallPadForThePointer() {
         val view = pad(200, 120)
         view.horizontalScrollZone = true
-        val zoneRows = (0..120).count { view.inHorizontalScrollZone(100f, it.toFloat()) }
-        assertTrue("$zoneRows of 120 rows scroll", zoneRows in 1..40)
+        // A quarter of the surface, which starts below the 34 dp top bar.
+        val top = 120 - (120 - 34 * view.resources.displayMetrics.density) / 4
+        assertFalse(view.inHorizontalScrollZone(100f, top - 1))
+        assertTrue(view.inHorizontalScrollZone(100f, top + 1))
     }
 
     // Bugs caught: 0, False positives: 0
     @Test
-    fun resizeGripKeepsItsCornerOfTheBottomZone() {
+    fun zonesShareTheirCornerAroundTheResizeGrip() {
         val view = pad(500, 400)
         view.horizontalScrollZone = true
+        view.scrollZone = ScrollZoneSide.RIGHT
+        assertTrue(view.inScrollZone(455f, 355f) && view.inHorizontalScrollZone(455f, 355f))
         view.touch(495f, 395f)
         view.touch(250f, 395f)
         assertEquals(listOf("resize", "pad"), touched)

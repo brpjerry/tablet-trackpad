@@ -55,8 +55,10 @@ The horizontal scroll zone was tried live only on an emulator (Android 16, 1920 
 touchscreen through uinput), with the cursor over the test area's horizontal list:
 
 - The list follows the finger while it is still down: 40 px along the strip scrolls 180 px (180
-  expected at 1.5 × 3), and back again. A 120 px swipe that needed two stroke restarts scrolled
-  492 px (540 expected). Nothing was cancelled, and live gestures stayed on.
+  expected at 1.5 × 3), and back again. Longer swipes run out of room and press again, which costs
+  a little: 120 px scrolled 503 to 534 px with one restart and 492 px with two (540 expected).
+  Nothing was cancelled, and live gestures stayed on. (Read from the edges of the list's boxes in
+  screenshots.)
 - With the side zone on too, 40 px sideways and 40 px up from the shared corner each scroll 180 px
   that way. The resize grip in that corner still resizes.
 - A tap in the strip clicks at the cursor. Moving up out of it moves the cursor and scrolls nothing.

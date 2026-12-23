@@ -377,6 +377,8 @@ class GestureRecognizer(
         val vertical = abs(dy) >= abs(dx)
         val travel = if (vertical) abs(dy) else abs(dx)
         val scrollsThisWay = if (vertical) zoneVertical else zoneHorizontal
+        // Scrolling takes a little more travel than a tap allows; between the two it is neither.
+        if (hypot(dx, dy) > config.tapSlopPx) moved = true
         if (scrollsThisWay && travel > config.scrollSlopPx) {
             moved = true
             mode = Mode.ZONE_SCROLL

@@ -47,7 +47,7 @@ enum class OverlayPart(
 ) {
     PAD("Trackpad", "Surface", "pad", OverlayColor.TRACKPAD, 0.35f),
     BAR("Trackpad", "Top bar", "bar", OverlayColor.TRACKPAD, 0.6f),
-    SCROLL_ZONE("Trackpad", "Scroll zone", "scroll_zone", OverlayColor.TRACKPAD, 0.3f),
+    SCROLL_ZONE("Trackpad", "Scroll zones", "scroll_zone", OverlayColor.TRACKPAD, 0.3f),
     OUTLINE("Trackpad", "Outline", "outline", OverlayColor.OUTLINE, 0.5f),
     ICONS("Trackpad", "Icons", "icons", OverlayColor.ICONS, 0.8f),
     FINGERS("Trackpad", "Finger marks", "fingers", OverlayColor.FINGERS, 0.27f),

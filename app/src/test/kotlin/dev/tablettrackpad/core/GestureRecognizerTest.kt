@@ -29,6 +29,8 @@ class GestureRecognizerTest {
         var moveY = 0f
         var scrollX = 0f
         var scrollY = 0f
+        var flingX = 0f
+        var flingY = 0f
         var dragX = 0f
         var lastScale = 0f
 
@@ -50,7 +52,12 @@ class GestureRecognizerTest {
             scrollY += dy
         }
 
-        override fun onScrollEnd(velocityX: Float, velocityY: Float) { events += "scrollEnd" }
+        override fun onScrollEnd(velocityX: Float, velocityY: Float) {
+            events += "scrollEnd"
+            flingX = velocityX
+            flingY = velocityY
+        }
+
         override fun onPinchBegin() { events += "pinchBegin" }
         override fun onPinch(scale: Float) { lastScale = scale }
         override fun onPinchEnd(scale: Float) { events += "pinchEnd" }
@@ -332,6 +339,9 @@ class GestureRecognizerTest {
         assertEquals(100f, recorder.scrollX, 0.01f)
         assertEquals(0f, recorder.scrollY, 0.01f)
         assertEquals(0f, recorder.moveY, 0.01f)
+        // Momentum goes the same way.
+        assertTrue("fling ${recorder.flingX} px/s", recorder.flingX > 0f)
+        assertEquals(0f, recorder.flingY, 0.01f)
     }
 
     // Bugs caught: 0, False positives: 0
@@ -373,6 +383,19 @@ class GestureRecognizerTest {
         tap(0, y = 370f)
         scheduler.advanceTo(2000)
         assertEquals(listOf("click"), recorder.events)
+    }
+
+    // Bugs caught: 0, False positives: 0
+    @Test
+    fun aSwipeInAScrollZoneTooShortToScrollDoesNotClick() {
+        withBothScrollZones()
+        // Past the 10 px a tap may move, short of the 12 px that scroll.
+        send(TouchAction.DOWN, 0, 0, p(0, 100f, 370f))
+        send(TouchAction.UP, 0, 60, p(0, 111f, 370f))
+        send(TouchAction.DOWN, 0, 500, p(0, 470f, 100f))
+        send(TouchAction.UP, 0, 560, p(0, 470f, 111f))
+        scheduler.advanceTo(2000)
+        assertEquals(emptyList<String>(), recorder.events)
     }
 
     @Test

@@ -65,8 +65,8 @@ size, auto-hide, which gesture long-presses, tap-and-drag, scroll speed and dire
 live scroll, drag and pinch, the scroll zones, the three-finger actions, and the edge zones.
 **Appearance** sets colors and opacities:
 
-- **Trackpad:** one color for the surface, top bar and scroll zones, each with its own opacity;
-  the outline, icons and finger marks each have a color and an opacity.
+- **Trackpad:** one color for the surface, top bar and scroll zones, with an opacity for each of
+  the three; the outline, icons and finger marks each have a color and an opacity.
 - **Cursor:** one opacity for the arrow, its outline and click and gesture feedback; the colors
   are fixed.
 - **Screen edges:** a color and an opacity for the edge zone markers.
